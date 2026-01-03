@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wordbox Perso — 4×2</title>
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:#121a2a;
+      --card2:#0f1626;
+      --text:#e9eefc;
+      --muted:#9aa7c7;
+      --accent:#7aa7ff;
+      --good:#35d07f;
+      --bad:#ff5e6c;
+      --warn:#ffd36b;
+
+      --cell:72px;          /* taille case (auto ajustée mobile) */
+      --gap:10px;
+      --radius:14px;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 700px at 20% 0%, #182446 0%, var(--bg) 60%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .app{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:16px;
+    }
+
+    @media (max-width: 860px){
+      .app{ grid-template-columns: 1fr; }
+      :root{ --cell:64px; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .panel .hd{
+      padding:14px 14px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(255,255,255,.02);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .title{
+      font-weight:700;
+      letter-spacing:.2px;
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+    }
+    .title small{
+      color:var(--muted);
+      font-weight:600;
+      margin-top:6px;
+      font-size:12px;
+    }
+
+    .btns{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+    button{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:9px 11px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      transition: transform .12s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); transform: translateY(-1px); }
+    button:active{ transform: translateY(0px) scale(.99); }
+    button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+    .meta{
+      padding:12px 14px 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .pill{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: 14px;
+      padding:10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-height:58px;
+    }
+    .pill .k{ color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.2px;}
+    .pill .v{ font-size:18px; font-weight:900; letter-spacing:.3px;}
+
+    .status{
+      grid-column: 1 / -1;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.15px;
+      min-height:44px;
+      display:flex;
+      align-items:center;
+    }
+    .status.good{ color: rgba(53,208,127,.95); border-color: rgba(53,208,127,.25); background: rgba(53,208,127,.07); }
+    .status.bad{ color: rgba(255,94,108,.95); border-color: rgba(255,94,108,.25); background: rgba(255,94,108,.07); }
+    .status.warn{ color: rgba(255,211,107,.95); border-color: rgba(255,211,107,.25); background: rgba(255,211,107,.07); }
+
+    .list{
+      padding: 12px 14px 16px;
+    }
+    .list h3{
+      margin:0 0 10px;
+      font-size:14px;
+      color: var(--muted);
+      letter-spacing:.2px;
+    }
+    .found{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      min-height:46px;
+    }
+    .tag{
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size:13px;
+    }
+
+    .boardWrap{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .boardBody{
+      padding:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height: 420px;
+      background:
+        radial-gradient(900px 400px at 50% 0%, rgba(122,167,255,.12), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, var(--cell));
+      grid-template-rows: repeat(2, var(--cell));
+      gap: var(--gap);
+      padding: 12px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      box-shadow: 0 16px 36px rgba(0,0,0,.30) inset;
+      position:relative;
+      touch-action:none;
+    }
+
+    .cell{
+      width: var(--cell);
+      height: var(--cell);
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 28px;
+      font-weight: 950;
+      letter-spacing: .8px;
+      user-select:none;
+      position:relative;
+      transform: translateZ(0);
+      transition: transform .12s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .cell:hover{
+      border-color: rgba(122,167,255,.25);
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .cell.sel{
+      border-color: rgba(122,167,255,.65);
+      background: linear-gradient(180deg, rgba(122,167,255,.20), rgba(122,167,255,.08));
+      box-shadow: 0 0 0 2px rgba(122,167,255,.15);
+      transform: translateY(-1px) scale(1.01);
+    }
+
+    .cell.locked{
+      opacity:.55;
+      filter: saturate(.8);
+    }
+
+    .footer{
+      padding:14px 16px 16px;
+      border-top:1px solid rgba(255,255,255,.06);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .current{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:.4px;
+    }
+    .current .word{
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      min-width: 140px;
+      text-align:center;
+    }
+    .hint{
+      color:var(--muted);
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .srOnly{
+      position:absolute;
+      left:-9999px;
+      top:auto;
+      width:1px;
+      height:1px;
+      overflow:hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-label="Wordbox Perso 4x2">
+    <!-- LEFT -->
+    <section class="panel">
+      <div class="hd">
+        <div class="title">
+          Wordbox Perso
+          <small>Mode unique 4×2 • Chrono 2:00 • 3 grilles fixes</small>
+        </div>
+        <div class="btns">
+          <button id="btnStart">Démarrer</button>
+          <button id="btnNext" disabled>Grille suivante</button>
+          <button id="btnReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="pill">
+          <div class="k">Chrono</div>
+          <div class="v" id="timer">02:00</div>
+        </div>
+        <div class="pill">
+          <div class="k">Grille</div>
+          <div class="v" id="gridNo">#1</div>
+        </div>
+
+        <div class="pill">
+          <div class="k">Trouvés</div>
+          <div class="v" id="foundCount">0</div>
+        </div>
+        <div class="pill">
+          <div class="k">Possible</div>
+          <div class="v" id="possibleCount">…</div>
+        </div>
+
+        <div class="status" id="status" aria-live="polite">
+          Charge le dictionnaire… (dictionnaire.json)
+        </div>
+      </div>
+
+      <div class="list">
+        <h3>Mots trouvés</h3>
+        <div class="found" id="foundList" aria-live="polite"></div>
+        <p class="hint" style="margin:12px 0 0;">
+          Astuce : clique (ou glisse) pour sélectionner des cases adjacentes. Relâche pour valider.
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="panel boardWrap">
+      <div class="hd">
+        <div class="title">
+          Plateau
+          <small>Adjacence 8 directions • pas de case réutilisée</small>
+        </div>
+        <div class="btns">
+          <button id="btnGiveUp" disabled>Finir maintenant</button>
+        </div>
+      </div>
+
+      <div class="boardBody">
+        <div class="grid" id="grid" role="application" aria-label="Grille de lettres 4 colonnes 2 lignes">
+          <!-- cells injected -->
+        </div>
+        <div class="srOnly" id="srAnnounce" aria-live="polite"></div>
+      </div>
+
+      <div class="footer">
+        <div class="current">
+          <span>Mot :</span>
+          <div class="word" id="currentWord">—</div>
+        </div>
+        <div class="hint">
+          Démarre une partie, puis trouve un max de mots en 2 minutes.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /***********************
+     * CONFIG (perso)
+     ***********************/
+    const DICT_URL = "dictionnaire.json"; // tu peux garder le même fichier que ton autre site
+    const ROWS = 2;
+    const COLS = 4;
+    const TIMER_SECONDS = 120;
+
+    // Tes 3 grilles imposées
+    const GRIDS = [
+      // #1: A R A P / I T E S
+      ["A","R","A","P","I","T","E","S"],
+      // #2: S I R S / L A T E
+      ["S","I","R","S","L","A","T","E"],
+      // #3: E A I E / P R T S
+      ["E","A","I","E","P","R","T","S"]
+    ];
+
+    /***********************
+     * STATE
+     ***********************/
+    const state = {
+      gridIndex: 0,
+      grid2d: [],
+      dict: new Set(),         // mots valides
+      prefixes: new Set(),     // préfixes pour solver
+      possibleWords: new Set(),// tous les mots trouvables sur la grille
+      found: new Set(),
+
+      running: false,
+      timeLeft: TIMER_SECONDS,
+      timerId: null,
+
+      // sélection (drag)
+      selecting: false,
+      path: [],         // list of indices 0..7
+      used: new Set(),  // indices utilisés dans la sélection
+    };
+
+    /***********************
+     * DOM
+     ***********************/
+    const elGrid = document.getElementById("grid");
+    const elTimer = document.getElementById("timer");
+    const elGridNo = document.getElementById("gridNo");
+    const elFoundCount = document.getElementById("foundCount");
+    const elPossibleCount = document.getElementById("possibleCount");
+    const elStatus = document.getElementById("status");
+    const elFoundList = document.getElementById("foundList");
+    const elCurrentWord = document.getElementById("currentWord");
+    const elSr = document.getElementById("srAnnounce");
+
+    const btnStart = document.getElementById("btnStart");
+    const btnNext = document.getElementById("btnNext");
+    const btnReset = document.getElementById("btnReset");
+    const btnGiveUp = document.getElementById("btnGiveUp");
+
+    /***********************
+     * HELPERS
+     ***********************/
+    function to2d(flat8){
+      return [
+        flat8.slice(0, 4),
+        flat8.slice(4, 8)
+      ];
+    }
+
+    function formatTime(sec){
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function idxToRC(idx){
+      return { r: Math.floor(idx / COLS), c: idx % COLS };
+    }
+
+    function rcToIdx(r,c){
+      return r * COLS + c;
+    }
+
+    function isAdjacent(aIdx, bIdx){
+      const a = idxToRC(aIdx);
+      const b = idxToRC(bIdx);
+      const dr = Math.abs(a.r - b.r);
+      const dc = Math.abs(a.c - b.c);
+      return (dr <= 1 && dc <= 1 && !(dr === 0 && dc === 0));
+    }
+
+    function currentString(){
+      let out = "";
+      for(const idx of state.path){
+        const {r,c} = idxToRC(idx);
+        out += state.grid2d[r][c];
+      }
+      return out;
+    }
+
+    function setStatus(msg, kind=""){
+      elStatus.classList.remove("good","bad","warn");
+      if(kind) elStatus.classList.add(kind);
+      elStatus.textContent = msg;
+      elSr.textContent = msg;
+    }
+
+    function clearSelection(){
+      state.path = [];
+      state.used.clear();
+      elCurrentWord.textContent = "—";
+      document.querySelectorAll(".cell.sel").forEach(x => x.classList.remove("sel"));
+    }
+
+    function lockBoard(lock){
+      document.querySelectorAll(".cell").forEach(cell => {
+        cell.classList.toggle("locked", lock);
+      });
+    }
+
+    /***********************
+     * RENDER GRID
+     ***********************/
+    function renderGrid(){
+      elGrid.innerHTML = "";
+      elGrid.style.gridTemplateColumns = `repeat(${COLS}, var(--cell))`;
+      elGrid.style.gridTemplateRows = `repeat(${ROWS}, var(--cell))`;
+
+      for(let r=0;r<ROWS;r++){
+        for(let c=0;c<COLS;c++){
+          const idx = rcToIdx(r,c);
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.textContent = state.grid2d[r][c];
+          cell.dataset.idx = String(idx);
+          cell.setAttribute("role","button");
+          cell.setAttribute("tabindex","0");
+          cell.setAttribute("aria-label", `Lettre ${state.grid2d[r][c]} case ${r+1},${c+1}`);
+          elGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function renderStats(){
+      elGridNo.textContent = `#${state.gridIndex + 1}`;
+      elFoundCount.textContent = String(state.found.size);
+      elPossibleCount.textContent = state.possibleWords.size ? String(state.possibleWords.size) : "…";
+      elTimer.textContent = formatTime(state.timeLeft);
+      elFoundList.innerHTML = "";
+      [...state.found].sort((a,b)=> a.localeCompare(b)).forEach(w=>{
+        const t = document.createElement("span");
+        t.className = "tag";
+        t.textContent = w;
+        elFoundList.appendChild(t);
+      });
+    }
+
+    /***********************
+     * DICTIONARY LOADING
+     ***********************/
+    async function loadDictionary(){
+      setStatus("Charge le dictionnaire… (dictionnaire.json)", "");
+      try{
+        const res = await fetch(DICT_URL, { cache: "no-store" });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        let words = [];
+        if(Array.isArray(data)) words = data;
+        else if(Array.isArray(data.words)) words = data.words;
+        else if(Array.isArray(data.mots)) words = data.mots;
+        else if(data && typeof data === "object"){
+          // parfois: { "mot": true, ... }
+          words = Object.keys(data);
+        }
+
+        // Normalisation
+        state.dict.clear();
+        state.prefixes.clear();
+
+        for(const raw of words){
+          if(!raw) continue;
+          const w = String(raw).trim().toUpperCase();
+          // adapte si tu veux (ex: >= 3)
+          if(w.length < 2) continue;
+
+          state.dict.add(w);
+          for(let i=1;i<=w.length;i++){
+            state.prefixes.add(w.slice(0,i));
+          }
+        }
+
+        setStatus(`Dictionnaire chargé: ${state.dict.size.toLocaleString("fr-FR")} mots`, "good");
+        rebuildPossibleWords();
+        renderStats();
+      }catch(e){
+        console.error(e);
+        setStatus("Impossible de charger dictionnaire.json. Mets le fichier dans le même dossier que cette page.", "bad");
+      }
+    }
+
+    /***********************
+     * SOLVER: all possible words on current 4×2
+     ***********************/
+    function rebuildPossibleWords(){
+      state.possibleWords.clear();
+
+      const visited = new Array(ROWS*COLS).fill(false);
+
+      function dfs(idx, built){
+        if(!state.prefixes.has(built)) return;
+
+        if(state.dict.has(built)){
+          state.possibleWords.add(built);
+        }
+
+        const {r,c} = idxToRC(idx);
+        for(let dr=-1; dr<=1; dr++){
+          for(let dc=-1; dc<=1; dc++){
+            if(dr===0 && dc===0) continue;
+            const nr = r+dr, nc = c+dc;
+            if(nr<0 || nr>=ROWS || nc<0 || nc>=COLS) continue;
+            const nidx = rcToIdx(nr,nc);
+            if(visited[nidx]) continue;
+
+            visited[nidx] = true;
+            dfs(nidx, built + state.grid2d[nr][nc]);
+            visited[nidx] = false;
+          }
+        }
+      }
+
+      for(let r=0;r<ROWS;r++){
+        for(let c=0;c<COLS;c++){
+          const idx = rcToIdx(r,c);
+          visited[idx] = true;
+          dfs(idx, state.grid2d[r][c]);
+          visited[idx] = false;
+        }
+      }
+    }
+
+    /***********************
+     * GAME FLOW
+     ***********************/
+    function loadGrid(index){
+      state.gridIndex = ((index % GRIDS.length) + GRIDS.length) % GRIDS.length;
+      state.grid2d = to2d(GRIDS[state.gridIndex]);
+      state.found.clear();
+      clearSelection();
+      rebuildPossibleWords();
+      renderGrid();
+      renderStats();
+
+      if(state.dict.size){
+        setStatus("Prêt. Clique « Démarrer ».", "");
+      }else{
+        setStatus("Dictionnaire non chargé. Vérifie dictionnaire.json.", "warn");
+      }
+    }
+
+    function startGame(){
+      if(!state.dict.size){
+        setStatus("Dictionnaire pas chargé → impossible de démarrer.", "bad");
+        return;
+      }
+      state.running = true;
+      state.timeLeft = TIMER_SECONDS;
+      renderStats();
+      clearSelection();
+      lockBoard(false);
+
+      btnStart.disabled = true;
+      btnNext.disabled = true;
+      btnGiveUp.disabled = false;
+
+      setStatus("GO ! Trouve un max de mots.", "good");
+
+      if(state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(()=>{
+        state.timeLeft--;
+        elTimer.textContent = formatTime(state.timeLeft);
+        if(state.timeLeft <= 0){
+          endGame(true);
+        }
+      }, 1000);
+    }
+
+    function endGame(timeout=false){
+      state.running = false;
+      if(state.timerId){
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      clearSelection();
+      lockBoard(true);
+
+      btnStart.disabled = false;
+      btnNext.disabled = false;
+      btnGiveUp.disabled = true;
+
+      const total = state.possibleWords.size;
+      const got = state.found.size;
+
+      if(timeout){
+        setStatus(`Temps écoulé. Score: ${got}/${total} mots.`, "warn");
+      }else{
+        setStatus(`Partie terminée. Score: ${got}/${total} mots.`, "warn");
+      }
+    }
+
+    function nextGrid(){
+      loadGrid(state.gridIndex + 1);
+    }
+
+    function resetAll(){
+      endGame(false);
+      loadGrid(0);
+      setStatus("Reset OK. Clique « Démarrer ».", "");
+    }
+
+    /***********************
+     * INPUT (mouse/touch)
+     ***********************/
+    function cellFromEventTarget(t){
+      if(!t) return null;
+      const cell = t.closest?.(".cell");
+      return cell || null;
+    }
+
+    function addIdxToPath(idx){
+      if(!state.running) return;
+      if(state.used.has(idx)) return;
+
+      if(state.path.length > 0){
+        const last = state.path[state.path.length - 1];
+        if(!isAdjacent(last, idx)) return;
+      }
+
+      state.path.push(idx);
+      state.used.add(idx);
+
+      const cell = elGrid.querySelector(`.cell[data-idx="${idx}"]`);
+      if(cell) cell.classList.add("sel");
+
+      const w = currentString();
+      elCurrentWord.textContent = w || "—";
+    }
+
+    function validatePath(){
+      if(!state.running) return;
+      const w = currentString();
+      if(!w || w === "—"){
+        clearSelection();
+        return;
+      }
+
+      if(state.found.has(w)){
+        setStatus(`Déjà trouvé: ${w}`, "warn");
+      } else if(state.possibleWords.has(w)){
+        state.found.add(w);
+        setStatus(`OK: ${w}`, "good");
+        renderStats();
+      } else {
+        setStatus(`Non valide: ${w}`, "bad");
+      }
+      clearSelection();
+    }
+
+    // Pointer events for fluid dragging
+    elGrid.addEventListener("pointerdown", (e)=>{
+      const cell = cellFromEventTarget(e.target);
+      if(!cell || !state.running) return;
+      e.preventDefault();
+      state.selecting = true;
+      clearSelection();
+      addIdxToPath(Number(cell.dataset.idx));
+      elGrid.setPointerCapture(e.pointerId);
+    });
+
+    elGrid.addEventListener("pointermove", (e)=>{
+      if(!state.selecting || !state.running) return;
+      const cell = cellFromEventTarget(e.target);
+      if(!cell) return;
+      addIdxToPath(Number(cell.dataset.idx));
+    });
+
+    elGrid.addEventListener("pointerup", (e)=>{
+      if(!state.selecting) return;
+      state.selecting = false;
+      validatePath();
+    });
+
+    elGrid.addEventListener("pointercancel", ()=>{
+      if(!state.selecting) return;
+      state.selecting = false;
+      clearSelection();
+    });
+
+    // Keyboard support (Enter/Space toggles selection)
+    elGrid.addEventListener("keydown", (e)=>{
+      const cell = cellFromEventTarget(e.target);
+      if(!cell || !state.running) return;
+
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        const idx = Number(cell.dataset.idx);
+        // première case -> démarre une sélection clavier
+        if(state.path.length === 0){
+          clearSelection();
+          addIdxToPath(idx);
+          setStatus("Sélection clavier: ajoute des cases adjacentes puis appuie sur V pour valider.", "");
+          return;
+        }
+        addIdxToPath(idx);
+      }
+
+      if(e.key.toLowerCase() === "v"){ // valider
+        e.preventDefault();
+        validatePath();
+      }
+
+      if(e.key === "Escape"){ // annuler
+        e.preventDefault();
+        clearSelection();
+        setStatus("Sélection annulée.", "warn");
+      }
+    });
+
+    /***********************
+     * BUTTONS
+     ***********************/
+    btnStart.addEventListener("click", startGame);
+    btnNext.addEventListener("click", nextGrid);
+    btnReset.addEventListener("click", resetAll);
+    btnGiveUp.addEventListener("click", ()=> endGame(false));
+
+    /***********************
+     * INIT
+     ***********************/
+    loadGrid(0);
+    lockBoard(true);
+    loadDictionary();
+  </script>
+</body>
+</html>
