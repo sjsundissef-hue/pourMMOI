@@ -1,791 +1,554 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Wordbox Perso — 4×2</title>
-  <style>
-    :root{
-      --bg:#0b0f17;
-      --card:#121a2a;
-      --card2:#0f1626;
-      --text:#e9eefc;
-      --muted:#9aa7c7;
-      --accent:#7aa7ff;
-      --good:#35d07f;
-      --bad:#ff5e6c;
-      --warn:#ffd36b;
+  <meta charset="UTF-8">
+  <title>Wordboxfr.fr – Wordbox FR | Jeu de mots en français</title>
 
-      --cell:72px;          /* taille case (auto ajustée mobile) */
-      --gap:10px;
-      --radius:14px;
-      --shadow: 0 18px 40px rgba(0,0,0,.35);
-    }
+  <!-- SEO -->
+  <meta name="description" content="Wordboxfr.fr : le jeu de mots Wordbox FR. Trouve un maximum de mots en 2 minutes sur des grilles 3x3, 4x4 et 5x5 et compare-toi aux meilleurs joueurs grâce aux classements et aux statistiques détaillées.">
+  <meta name="keywords" content="Wordbox, jeu de mots, français, boggle, anagrammes, grilles de lettres, classement, stats, records">
 
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: radial-gradient(1200px 700px at 20% 0%, #182446 0%, var(--bg) 60%);
-      color:var(--text);
-      min-height:100vh;
-      display:flex;
-      align-items:flex-start;
-      justify-content:center;
-      padding:18px;
-    }
+  <!-- Préchargement sons -->
+  <link rel="preload" href="https://raw.githubusercontent.com/sjsundissef-hue/wordbox-sounds/main/MOT0_020SecondeSELECTION.mp3" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="https://raw.githubusercontent.com/sjsundissef-hue/wordbox-sounds/main/MotTROUVE_0_60seconde.mp3" as="fetch" crossorigin="anonymous">
 
-    .app{
-      width:min(980px, 100%);
-      display:grid;
-      grid-template-columns: 360px 1fr;
-      gap:16px;
-    }
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="/web-app-manifest-192x192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="manifest" href="/site.webmanifest">
 
-    @media (max-width: 860px){
-      .app{ grid-template-columns: 1fr; }
-      :root{ --cell:64px; }
-    }
+  <!-- Open Graph (aperçu quand on partage le lien) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wordboxfr.fr/">
+  <meta property="og:title" content="Wordbox FR - Le jeu de mots rapide">
+  <meta property="og:description" content="Trouve un maximum de mots en 2 minutes ! Gratuit, sans pub et compétitif.">
+  <meta property="og:image" content="https://wordboxfr.fr/social-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
-    .panel{
-      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
-      border:1px solid rgba(255,255,255,.06);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-      overflow:hidden;
-    }
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wordboxfr.fr/social-preview.jpg">
 
-    .panel .hd{
-      padding:14px 14px 10px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      background: rgba(255,255,255,.02);
-      border-bottom:1px solid rgba(255,255,255,.06);
-    }
-    .title{
-      font-weight:700;
-      letter-spacing:.2px;
-      display:flex;
-      flex-direction:column;
-      line-height:1.1;
-    }
-    .title small{
-      color:var(--muted);
-      font-weight:600;
-      margin-top:6px;
-      font-size:12px;
-    }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
 
-    .btns{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
-    button{
-      appearance:none;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.05);
-      color:var(--text);
-      padding:9px 11px;
-      border-radius: 12px;
-      cursor:pointer;
-      font-weight:700;
-      letter-spacing:.2px;
-      transition: transform .12s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
-      user-select:none;
-    }
-    button:hover{ background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); transform: translateY(-1px); }
-    button:active{ transform: translateY(0px) scale(.99); }
-    button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+  <link rel="stylesheet" href="style.css">
 
-    .meta{
-      padding:12px 14px 14px;
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:10px;
-    }
-    .pill{
-      background: rgba(255,255,255,.04);
-      border:1px solid rgba(255,255,255,.07);
-      border-radius: 14px;
-      padding:10px 12px;
-      display:flex;
-      flex-direction:column;
-      gap:6px;
-      min-height:58px;
-    }
-    .pill .k{ color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.2px;}
-    .pill .v{ font-size:18px; font-weight:900; letter-spacing:.3px;}
-
-    .status{
-      grid-column: 1 / -1;
-      padding:10px 12px;
-      border-radius: 14px;
-      border:1px solid rgba(255,255,255,.08);
-      background: rgba(255,255,255,.03);
-      color:var(--muted);
-      font-weight:700;
-      letter-spacing:.15px;
-      min-height:44px;
-      display:flex;
-      align-items:center;
-    }
-    .status.good{ color: rgba(53,208,127,.95); border-color: rgba(53,208,127,.25); background: rgba(53,208,127,.07); }
-    .status.bad{ color: rgba(255,94,108,.95); border-color: rgba(255,94,108,.25); background: rgba(255,94,108,.07); }
-    .status.warn{ color: rgba(255,211,107,.95); border-color: rgba(255,211,107,.25); background: rgba(255,211,107,.07); }
-
-    .list{
-      padding: 12px 14px 16px;
-    }
-    .list h3{
-      margin:0 0 10px;
-      font-size:14px;
-      color: var(--muted);
-      letter-spacing:.2px;
-    }
-    .found{
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      min-height:46px;
-    }
-    .tag{
-      padding:7px 10px;
-      border-radius: 999px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.04);
-      font-weight:800;
-      letter-spacing:.2px;
-      font-size:13px;
-    }
-
-    .boardWrap{
-      display:flex;
-      flex-direction:column;
-    }
-
-    .boardBody{
-      padding:16px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      min-height: 420px;
-      background:
-        radial-gradient(900px 400px at 50% 0%, rgba(122,167,255,.12), transparent 55%),
-        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
-    }
-
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(4, var(--cell));
-      grid-template-rows: repeat(2, var(--cell));
-      gap: var(--gap);
-      padding: 12px;
-      border-radius: 22px;
-      background: rgba(255,255,255,.03);
-      border:1px solid rgba(255,255,255,.06);
-      box-shadow: 0 16px 36px rgba(0,0,0,.30) inset;
-      position:relative;
-      touch-action:none;
-    }
-
-    .cell{
-      width: var(--cell);
-      height: var(--cell);
-      border-radius: var(--radius);
-      border:1px solid rgba(255,255,255,.08);
-      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size: 28px;
-      font-weight: 950;
-      letter-spacing: .8px;
-      user-select:none;
-      position:relative;
-      transform: translateZ(0);
-      transition: transform .12s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
-    }
-
-    .cell:hover{
-      border-color: rgba(122,167,255,.25);
-      filter: brightness(1.03);
-      transform: translateY(-1px);
-    }
-
-    .cell.sel{
-      border-color: rgba(122,167,255,.65);
-      background: linear-gradient(180deg, rgba(122,167,255,.20), rgba(122,167,255,.08));
-      box-shadow: 0 0 0 2px rgba(122,167,255,.15);
-      transform: translateY(-1px) scale(1.01);
-    }
-
-    .cell.locked{
-      opacity:.55;
-      filter: saturate(.8);
-    }
-
-    .footer{
-      padding:14px 16px 16px;
-      border-top:1px solid rgba(255,255,255,.06);
-      display:flex;
-      gap:10px;
-      align-items:center;
-      justify-content:space-between;
-      flex-wrap:wrap;
-    }
-    .current{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:900;
-      letter-spacing:.4px;
-    }
-    .current .word{
-      padding:10px 12px;
-      border-radius: 14px;
-      background: rgba(255,255,255,.04);
-      border:1px solid rgba(255,255,255,.08);
-      min-width: 140px;
-      text-align:center;
-    }
-    .hint{
-      color:var(--muted);
-      font-weight:700;
-      font-size:12px;
-    }
-
-    .srOnly{
-      position:absolute;
-      left:-9999px;
-      top:auto;
-      width:1px;
-      height:1px;
-      overflow:hidden;
-    }
-  </style>
 </head>
-
 <body>
-  <main class="app" aria-label="Wordbox Perso 4x2">
-    <!-- LEFT -->
-    <section class="panel">
-      <div class="hd">
-        <div class="title">
-          Wordbox Perso
-          <small>Mode unique 4×2 • Chrono 2:00 • 3 grilles fixes</small>
-        </div>
-        <div class="btns">
-          <button id="btnStart">Démarrer</button>
-          <button id="btnNext" disabled>Grille suivante</button>
-          <button id="btnReset">Reset</button>
+  <h1>Wordbox</h1>
+  
+  <!-- Bouton Paramètres -->
+  <button id="settingsBtn" class="settings-btn" title="Paramètres">⚙️</button>
+
+  <!-- Section Profil Joueur -->
+  <div class="player-section">
+    <div id="playerStatus" class="player-status">🔴 Non connecté</div>
+    <div id="playerInfo" class="player-info"></div>
+    <div id="playerActions" class="player-actions"></div>
+  </div>
+
+  <div class="top-highlight">
+      <button id="topExpertBtn" class="big-highlight-btn">👑 MODE EXPERT 3x3 👑</button>
+  </div>
+
+ <div class="controls">
+    <button class="mode-btn active" id="btn4x4" onclick="setMode(4)">Mode 4x4</button>
+    <button class="mode-btn" id="btn5x5" onclick="setMode(5)">Mode 5x5</button>
+    <div class="top-ranked-section">
+      <button class="mode-btn ranked-btn" id="rankedToggleBtn">🏆 Mode ranked : OFF<br><span style="font-size:0.7em; opacity:0.8;">partie 1min30</span></button>
+      <button class="mode-btn leaderboard-top-btn" id="leaderboardToggleBtn">📊 Voir le classement</button>
+    </div>
+</div>
+  <div class="main-container">
+    <div class="game-area">
+  <div id="timerDisplay" class="timer-display">02:00</div>
+  <div id="rankedModeBadge" class="ranked-badge" style="display:none;">Partie ranked</div>
+  <div class="feedback" id="feedbackMsg"></div>
+
+  <div class="word-display-area">
+    <div class="current-word" id="currentWord"></div>
+  </div>
+
+      <!-- Grille normale (toujours visible) -->
+      <div class="grid-wrapper">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="lineCanvas"></canvas>
+
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <!-- Conteneur pour mode ranked-results (caché par défaut) -->
+      <div class="ranked-stack">
+        <div class="ranked-actions">
+          <button id="replayBtn" class="secondary">Rejouer</button>
+          <button id="backToHomeBtn" class="secondary" style="display:none;">🏠 Retour à l'accueil</button>
+          <button id="graph3x3Btn" class="secondary" style="display:none;">📊 Voir le graphique</button>
         </div>
       </div>
 
-      <div class="meta">
-        <div class="pill">
-          <div class="k">Chrono</div>
-          <div class="v" id="timer">02:00</div>
+      <div class="action-buttons">
+        <button id="newGridBtn">Nouvelle Grille</button>
+        <button id="focusModeBtn" class="secondary focus-off">Focus : partie illimitée</button>
+        <div class="special-modes-row">
+            <button id="createGridBtn" class="secondary">👉 Créer ma grille</button>
+            <button id="funBtn" class="fun">👉 Sprint 2x2</button>
         </div>
-        <div class="pill">
-          <div class="k">Grille</div>
-          <div class="v" id="gridNo">#1</div>
+        
+        <div style="display:flex; gap:10px; width:100%; justify-content:center;">
+            <button id="help2x2Btn" class="help-btn" style="flex:1;">❓ Aide</button>
         </div>
+        
+        <button id="globalStatsBtn" class="stats-btn" style="background:#34495e; box-shadow:0 5px 0 #2c3e50;">📊 Stats Globales</button>
 
-        <div class="pill">
-          <div class="k">Trouvés</div>
-          <div class="v" id="foundCount">0</div>
-        </div>
-        <div class="pill">
-          <div class="k">Possible</div>
-          <div class="v" id="possibleCount">…</div>
-        </div>
+        <button id="solveBtn" class="secondary">Solutions</button>
+        
+        <button id="validateCustomBtn" class="validate">Valider</button>
+        <button id="passBtn" class="pass">Passer</button>
+      </div>
+    </div>
 
-        <div class="status" id="status" aria-live="polite">
-          Charge le dictionnaire… (dictionnaire.json)
+    <div class="score-panel">
+      <div class="score-header">
+        <div class="score-title" id="listTitle">Score Actuel</div>
+        <div class="score-total" id="scoreDisplay">0</div>
+        <div class="score-comparison" id="scoreComparison"></div>
+      </div>
+      
+      <div class="filter-container">
+          <input type="text" id="filterInput" class="filter-input" placeholder="🔎 Filtrer...">
+      </div>
+
+      <ul class="word-list" id="wordList"></ul>
+
+           <div class="leaderboard-section">
+          <div class="leaderboard-title">🌍 Classement 3x3 (Online)</div>
+          <ul class="leaderboard-list" id="leaderboardList">
+              <li style="text-align:center; padding:10px; color:#aaa;">Chargement...</li>
+          </ul>
+
+          <div style="margin:12px 0; border-top:1px solid #eee;"></div>
+
+          <div class="leaderboard-title">🏆 Classement Global (3 modes)</div>
+          <ul class="leaderboard-list" id="globalRankingList">
+              <li style="text-align:center; padding:10px; color:#aaa;">Chargement...</li>
+          </ul>
+      </div>
+      
+      <!-- Modal Classement Plein Écran -->
+      <div id="leaderboardModal" class="leaderboard-modal-overlay">
+        <div class="leaderboard-modal-content">
+          <div class="leaderboard-modal-header">
+            <h2>🏆 Classements</h2>
+            <button id="closeLeaderboardModal" class="leaderboard-close-btn">×</button>
+          </div>
+          
+          <div class="leaderboard-modal-body">
+            <div class="leaderboard-explanation">
+              <h4>📖 Comment ça marche ?</h4>
+              <p>Il y a <strong>2 classements</strong> distincts :</p>
+              <ul>
+                <li><strong>🌍 Classement 3x3 Expert</strong> : Ce classement utilise uniquement ton meilleur score en mode Expert 3x3. Seul ton record personnel est pris en compte.</li>
+                <li><strong>🏆 Classement Global (3 modes)</strong> : Combine vos meilleurs scores des modes 4x4, 5x5 et Expert 3x3. Seuls vos meilleurs scores de chaque mode sont pris en compte pour calculer votre classement global.</li>
+              </ul>
+            </div>
+            
+            <div class="leaderboard-tab-section">
+              <div class="leaderboard-tab-header">
+                <h3>🌍 Classement 3x3 Expert</h3>
+              </div>
+              <ul class="leaderboard-modal-list" id="leaderboardModalList">
+                <li style="text-align:center; padding:20px; color:#aaa;">Chargement...</li>
+              </ul>
+            </div>
+            
+            <div class="leaderboard-divider"></div>
+            
+            <div class="leaderboard-tab-section">
+              <div class="leaderboard-tab-header">
+                <h3>🏆 Classement Global (3 modes)</h3>
+              </div>
+              <ul class="leaderboard-modal-list" id="globalRankingModalList">
+                <li style="text-align:center; padding:20px; color:#aaa;">Chargement...</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="list">
-        <h3>Mots trouvés</h3>
-        <div class="found" id="foundList" aria-live="polite"></div>
-        <p class="hint" style="margin:12px 0 0;">
-          Astuce : clique (ou glisse) pour sélectionner des cases adjacentes. Relâche pour valider.
-        </p>
+
+    </div>
+  </div>
+
+  <div id="onlineScoreModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Bravo ! 🏆</h3>
+      <p id="modalScoreMsg">Score : ...</p>
+      <p class="modal-sub">Envoyer au classement mondial ?</p>
+      <input type="text" id="onlinePseudoInput" placeholder="Ton Pseudo" maxlength="12">
+      <div class="modal-actions">
+        <button id="btnIgnoreScore" class="btn-cancel">Ignorer</button>
+        <button id="btnSendScore" class="btn-confirm">Envoyer</button>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- RIGHT -->
-    <section class="panel boardWrap">
-      <div class="hd">
-        <div class="title">
-          Plateau
-          <small>Adjacence 8 directions • pas de case réutilisée</small>
-        </div>
-        <div class="btns">
-          <button id="btnGiveUp" disabled>Finir maintenant</button>
-        </div>
+  <div id="helpModal" class="modal-overlay">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+          <h3>Fiche Aide 2x2</h3>
+          <button id="closeHelpBtn" class="close-btn">×</button>
+      </div>
+      <div class="help-content">
+          <div class="help-sprint-intro">
+            <h4>⚡ Sprint 2x2 - Mode Rapide</h4>
+            <p><strong>Objectif :</strong> Trouver le maximum de mots dans une succession de grilles 2x2.</p>
+            <p><strong>Durée :</strong> 2 minutes chrono (120 secondes)</p>
+            <p><strong>Fonctionnement :</strong> Une fois que vous avez trouvé tous les mots d'une grille 2x2, une nouvelle grille apparaît automatiquement. Continuez jusqu'à la fin du temps imparti !</p>
+            <p><strong>Score :</strong> Votre score total est la somme de tous les points obtenus sur toutes les grilles complétées pendant les 2 minutes.</p>
+          </div>
+          <div style="margin-top: 20px; border-top: 2px solid #eee; padding-top: 20px;">
+            <p class="help-intro">Grilles possibles et mots à connaître :</p>
+            <div id="helpGridList" class="help-grid-list"></div>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statsModal" class="modal-overlay">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+          <h3>📊 Collection Globale</h3>
+          <button id="closeStatsBtn" class="close-btn">×</button>
+      </div>
+      
+      <!-- Meilleurs scores ranked -->
+      <div class="stats-records" id="bestScoresSection">
+          <div class="record-card record-3x3">
+              <span class="record-icon">👑</span>
+              <span class="record-val" id="bestScore3x3">-</span>
+              <span class="record-label">Expert 3x3</span>
+          </div>
+          <div class="record-card record-4x4">
+              <span class="record-icon">🎯</span>
+              <span class="record-val" id="bestScore4x4">-</span>
+              <span class="record-label">Ranked 4x4</span>
+          </div>
+          <div class="record-card record-5x5">
+              <span class="record-icon">🔥</span>
+              <span class="record-val" id="bestScore5x5">-</span>
+              <span class="record-label">Ranked 5x5</span>
+          </div>
       </div>
 
-      <div class="boardBody">
-        <div class="grid" id="grid" role="application" aria-label="Grille de lettres 4 colonnes 2 lignes">
-          <!-- cells injected -->
-        </div>
-        <div class="srOnly" id="srAnnounce" aria-live="polite"></div>
+      <div class="stats-tabs">
+        <button id="statsTabGlobal" class="stats-tab" style="display: none;">🌍 Global</button>
+        <button id="statsTabPlayer" class="stats-tab stats-tab-active">👤 Mes stats</button>
+        <button id="statsTabFavorites" class="stats-tab">⭐ Favoris</button>
       </div>
 
-      <div class="footer">
-        <div class="current">
-          <span>Mot :</span>
-          <div class="word" id="currentWord">—</div>
+      <div id="statsMyControls" class="stats-my-controls" style="display:none;">
+        <div id="statsModeFilters" class="stats-filter-group">
+          <button data-mode="all" class="mode-filter active">Tous</button>
+          <button data-mode="expert3x3" class="mode-filter">3x3</button>
+          <button data-mode="4x4" class="mode-filter">4x4</button>
+          <button data-mode="5x5" class="mode-filter">5x5</button>
         </div>
-        <div class="hint">
-          Démarre une partie, puis trouve un max de mots en 2 minutes.
+        <div id="statsMySummary" class="stats-my-summary"></div>
+      </div>
+
+      <div class="help-content">
+          <h4 style="margin:15px 0 10px; color:#34495e; text-transform:uppercase; font-size:0.9rem; letter-spacing:1px;">
+            Liste des mots
+          </h4>
+          <ul class="leaderboard-list" id="statsWordList">
+              <li style="text-align:center; padding:20px; color:#999;">Chargement des données...</li>
+          </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Création Profil -->
+  <div id="createProfileModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Créer un profil</h3>
+        <button id="closeCreateProfileModal" class="close-btn">×</button>
+      </div>
+      <form id="createProfileForm">
+        <p>Choisis un pseudo :</p>
+        <input type="text" id="createPseudoInput" placeholder="Ton pseudo" maxlength="20" required>
+        <div id="createProfileMessage" class="modal-message"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-confirm">Créer</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('createProfileModal').style.display='none'">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Connexion Profil -->
+  <div id="connectProfileModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Se connecter</h3>
+        <button id="closeConnectProfileModal" class="close-btn">×</button>
+      </div>
+      <form id="connectProfileForm">
+        <p>Pseudo :</p>
+        <input type="text" id="connectPseudoInput" placeholder="Ton pseudo" maxlength="20" required>
+        <p style="margin-top: 15px;">Code (4 chiffres) :</p>
+        <input type="text" id="connectCodeInput" placeholder="0000" maxlength="4" pattern="[0-9]{4}" required>
+        <div id="connectProfileMessage" class="modal-message"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-confirm">Se connecter</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('connectProfileModal').style.display='none'">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Paramètres -->
+  <div id="settingsModal" class="settings-modal-overlay">
+    <div class="settings-modal-content">
+      <div class="settings-modal-header">
+        <h2>⚙️ Paramètres</h2>
+        <button id="closeSettingsModal" class="settings-close-btn">×</button>
+      </div>
+      
+      <div class="settings-modal-body">
+        <div class="settings-section">
+          <h3>🎮 Réglages de la grille</h3>
+
+          <div class="preset-buttons">
+            <button id="preset4x4" class="btn-preset">Réglage 4x4</button>
+            <button id="preset5x5" class="btn-preset">Réglage 5x5</button>
+          </div>
+          
+          <div class="setting-item">
+            <label for="gridScaleRange">
+              <span>Taille des cases</span>
+              <span class="setting-value" id="gridScaleValue">100%</span>
+            </label>
+            <input type="range" id="gridScaleRange" min="80" max="120" value="100" />
+          </div>
+          
+          <div class="setting-item">
+            <label for="gridGapRange">
+              <span>Espace entre les cases</span>
+              <span class="setting-value" id="gridGapValue">20px</span>
+            </label>
+            <input type="range" id="gridGapRange" min="10" max="40" value="20" />
+          </div>
+          
+          <div class="setting-item">
+            <label for="diagonalToleranceRange">
+              <span>Tolérance diagonale</span>
+              <span class="setting-value" id="diagonalToleranceValue">0%</span>
+            </label>
+            <input type="range" id="diagonalToleranceRange" min="0" max="100" value="0" />
+            <p style="font-size:0.8rem; color:#666; margin-top:5px;">
+              Plus la valeur est haute, plus il est facile de tracer en diagonale sur la grille
+            </p>
+          </div>
+
+          <div class="setting-item">
+            <label for="gridVerticalOffset">
+              <span>Position verticale de la grille</span>
+              <span class="setting-value" id="gridVerticalOffsetValue">0px</span>
+            </label>
+            <input type="range" id="gridVerticalOffset" min="-80" max="30" value="0" />
+            <p style="font-size:0.8rem; color:#666; margin-top:5px;">
+              Négatif = monter la grille | Positif = descendre
+            </p>
+          </div>
+
+          <div class="checkbox-group" style="margin-top: 15px;">
+            <label>
+              <input type="checkbox" id="soundToggle" checked>
+              <span>Sons et Vibrations</span>
+            </label>
+          </div>
+
+          <div class="checkbox-group" style="margin-top: 15px;">
+            <label>
+              <input type="checkbox" id="showConnectionLinesCheckbox">
+              <span>Afficher les lignes de connexion</span>
+            </label>
+          </div>
+
+          <div class="checkbox-group" style="margin-top: 15px;">
+            <label>
+              <input type="checkbox" id="noBacktrackCheckbox">
+              <span>Bloquer le retour en arrière (tracé)</span>
+            </label>
+            <p style="font-size:0.8rem; color:#666; margin-top:5px;">
+              Empêche de supprimer une lettre pendant le tracé
+            </p>
+          </div>
+
+          <div class="setting-item" style="margin-top: 15px;">
+            <label for="cellShapeSelect">
+              <span>Forme des cases</span>
+            </label>
+            <select id="cellShapeSelect" style="margin-top:8px; padding:6px 10px; border-radius:8px; border:1px solid #ccc; font-size:0.95rem; width:100%;">
+              <option value="square">Carré</option>
+              <option value="round">Rond (bille)</option>
+            </select>
+          </div>
+
+          <div class="setting-item" style="margin-top: 15px;">
+            <label for="cellFontScaleRange">
+              <span>Taille Lettre Bulle</span>
+              <span class="setting-value" id="cellFontScaleValue">130%</span>
+            </label>
+            <input type="range" id="cellFontScaleRange" min="50" max="150" value="130" />
+          </div>
+
+          <div class="setting-item" style="margin-top: 15px;">
+            <label for="cellCircleSizeRange">
+              <span>Remplissage Bulle</span>
+              <span class="setting-value" id="cellCircleSizeValue">90%</span>
+            </label>
+            <input type="range" id="cellCircleSizeRange" min="50" max="100" value="90" />
+          </div>
+        </div>
+        
+        <div class="settings-section">
+          <h3>🎨 Couleurs principales</h3>
+          
+          <div class="color-input-group">
+            <label for="colorBg">Fond du jeu</label>
+            <input type="color" id="colorBg" value="#f4f4eb">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorCaseBg">Couleur des cases</label>
+            <input type="color" id="colorCaseBg" value="#ffffff">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorCaseShadow">Ombre des cases</label>
+            <input type="color" id="colorCaseShadow" value="#c8c8be">
+          </div>
+
+          <div class="color-input-group">
+            <label for="colorGridBg">Fond de la grille (derrière les cases)</label>
+            <input type="color" id="colorGridBg" value="#dcdcd0">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorCaseSelected">Case sélectionnée</label>
+            <input type="color" id="colorCaseSelected" value="#d4f1f4">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorCaseBorderSelected">Bordure sélectionnée</label>
+            <input type="color" id="colorCaseBorderSelected" value="#4a90e2">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorText">Couleur du texte</label>
+            <input type="color" id="colorText" value="#333333">
+          </div>
+          
+          <div class="color-input-group">
+            <label for="colorAccent">Couleur d'accent (boutons)</label>
+            <input type="color" id="colorAccent" value="#4a90e2">
+          </div>
+        </div>
+        
+        <div class="settings-section">
+          <h3>Dégradé pour le fond</h3>
+          
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="useGradient">
+              <span>Activer le dégradé pour le fond</span>
+            </label>
+          </div>
+          
+          <div id="gradientControls" class="gradient-controls" style="display: none;">
+            <div class="color-input-group">
+              <label for="gradientColor1">Couleur 1 du dégradé</label>
+              <input type="color" id="gradientColor1" value="#f4f4eb">
+            </div>
+            
+            <div class="color-input-group">
+              <label for="gradientColor2">Couleur 2 du dégradé</label>
+              <input type="color" id="gradientColor2" value="#e8e8d8">
+            </div>
+            
+            <div class="color-input-group">
+              <label for="gradientAngle">Orientation du dégradé</label>
+              <select id="gradientAngle">
+                <option value="0deg">Horizontal (→)</option>
+                <option value="45deg" selected>Diagonal (↗)</option>
+                <option value="90deg">Vertical (↓)</option>
+                <option value="135deg">Diagonal (↘)</option>
+                <option value="180deg">Horizontal (←)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div class="settings-section">
+          <h3>🔧 Actions</h3>
+          
+          <div class="settings-actions">
+            <button id="resetSettingsBtn" class="btn-reset">Réinitialiser tout</button>
+            <button id="exportThemeBtn" class="btn-export">Exporter mon thème</button>
+          </div>
+          
+          <div id="exportThemeArea" class="export-theme-area" style="display: none;">
+            <label for="exportThemeTextarea">Thème exporté (copiez-collez pour partager) :</label>
+            <textarea id="exportThemeTextarea" readonly></textarea>
+          </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <script>
-    /***********************
-     * CONFIG (perso)
-     ***********************/
-    const DICT_URL = "dictionnaire.json"; // tu peux garder le même fichier que ton autre site
-    const ROWS = 2;
-    const COLS = 4;
-    const TIMER_SECONDS = 120;
+  <!-- Modal Analyse 3x3 -->
+  <div id="analysisModal" class="analysis-modal-overlay">
+    <div class="analysis-modal-content">
+      <div class="analysis-modal-header">
+        <h2 id="analysisModalTitle">📊 Analyse de ta partie</h2>
+        <button id="closeAnalysisBtn" class="close-analysis-btn">×</button>
+      </div>
+      <div class="analysis-modal-body">
+        <div id="analysisSummary" class="analysis-summary">
+          <div class="stat-item">
+            <span class="stat-label">Total mots</span>
+            <span id="analysisTotalWords" class="stat-value">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total points</span>
+            <span id="analysisTotalPoints" class="stat-value">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Vitesse moyenne</span>
+            <span id="analysisAvgSpeed" class="stat-value">-</span>
+          </div>
+        </div>
+        <div id="analysisChartContainer" class="analysis-chart-container">
+          <canvas id="analysisChart"></canvas>
+        </div>
+        <div id="analysisNoAccount" class="analysis-no-account" style="display: none;">
+          <p>❗ Créez-vous un compte pour voir les graphiques de vos parties.</p>
+          <button id="closeNoAccountBtn" class="close-no-account-btn">×</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    // Tes 3 grilles imposées
-    const GRIDS = [
-      // #1: A R A P / I T E S
-      ["A","R","A","P","I","T","E","S"],
-      // #2: S I R S / L A T E
-      ["S","I","R","S","L","A","T","E"],
-      // #3: E A I E / P R T S
-      ["E","A","I","E","P","R","T","S"]
-    ];
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-    /***********************
-     * STATE
-     ***********************/
-    const state = {
-      gridIndex: 0,
-      grid2d: [],
-      dict: new Set(),         // mots valides
-      prefixes: new Set(),     // préfixes pour solver
-      possibleWords: new Set(),// tous les mots trouvables sur la grille
-      found: new Set(),
-
-      running: false,
-      timeLeft: TIMER_SECONDS,
-      timerId: null,
-
-      // sélection (drag)
-      selecting: false,
-      path: [],         // list of indices 0..7
-      used: new Set(),  // indices utilisés dans la sélection
-    };
-
-    /***********************
-     * DOM
-     ***********************/
-    const elGrid = document.getElementById("grid");
-    const elTimer = document.getElementById("timer");
-    const elGridNo = document.getElementById("gridNo");
-    const elFoundCount = document.getElementById("foundCount");
-    const elPossibleCount = document.getElementById("possibleCount");
-    const elStatus = document.getElementById("status");
-    const elFoundList = document.getElementById("foundList");
-    const elCurrentWord = document.getElementById("currentWord");
-    const elSr = document.getElementById("srAnnounce");
-
-    const btnStart = document.getElementById("btnStart");
-    const btnNext = document.getElementById("btnNext");
-    const btnReset = document.getElementById("btnReset");
-    const btnGiveUp = document.getElementById("btnGiveUp");
-
-    /***********************
-     * HELPERS
-     ***********************/
-    function to2d(flat8){
-      return [
-        flat8.slice(0, 4),
-        flat8.slice(4, 8)
-      ];
-    }
-
-    function formatTime(sec){
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
-    }
-
-    function idxToRC(idx){
-      return { r: Math.floor(idx / COLS), c: idx % COLS };
-    }
-
-    function rcToIdx(r,c){
-      return r * COLS + c;
-    }
-
-    function isAdjacent(aIdx, bIdx){
-      const a = idxToRC(aIdx);
-      const b = idxToRC(bIdx);
-      const dr = Math.abs(a.r - b.r);
-      const dc = Math.abs(a.c - b.c);
-      return (dr <= 1 && dc <= 1 && !(dr === 0 && dc === 0));
-    }
-
-    function currentString(){
-      let out = "";
-      for(const idx of state.path){
-        const {r,c} = idxToRC(idx);
-        out += state.grid2d[r][c];
-      }
-      return out;
-    }
-
-    function setStatus(msg, kind=""){
-      elStatus.classList.remove("good","bad","warn");
-      if(kind) elStatus.classList.add(kind);
-      elStatus.textContent = msg;
-      elSr.textContent = msg;
-    }
-
-    function clearSelection(){
-      state.path = [];
-      state.used.clear();
-      elCurrentWord.textContent = "—";
-      document.querySelectorAll(".cell.sel").forEach(x => x.classList.remove("sel"));
-    }
-
-    function lockBoard(lock){
-      document.querySelectorAll(".cell").forEach(cell => {
-        cell.classList.toggle("locked", lock);
-      });
-    }
-
-    /***********************
-     * RENDER GRID
-     ***********************/
-    function renderGrid(){
-      elGrid.innerHTML = "";
-      elGrid.style.gridTemplateColumns = `repeat(${COLS}, var(--cell))`;
-      elGrid.style.gridTemplateRows = `repeat(${ROWS}, var(--cell))`;
-
-      for(let r=0;r<ROWS;r++){
-        for(let c=0;c<COLS;c++){
-          const idx = rcToIdx(r,c);
-          const cell = document.createElement("div");
-          cell.className = "cell";
-          cell.textContent = state.grid2d[r][c];
-          cell.dataset.idx = String(idx);
-          cell.setAttribute("role","button");
-          cell.setAttribute("tabindex","0");
-          cell.setAttribute("aria-label", `Lettre ${state.grid2d[r][c]} case ${r+1},${c+1}`);
-          elGrid.appendChild(cell);
-        }
-      }
-    }
-
-    function renderStats(){
-      elGridNo.textContent = `#${state.gridIndex + 1}`;
-      elFoundCount.textContent = String(state.found.size);
-      elPossibleCount.textContent = state.possibleWords.size ? String(state.possibleWords.size) : "…";
-      elTimer.textContent = formatTime(state.timeLeft);
-      elFoundList.innerHTML = "";
-      [...state.found].sort((a,b)=> a.localeCompare(b)).forEach(w=>{
-        const t = document.createElement("span");
-        t.className = "tag";
-        t.textContent = w;
-        elFoundList.appendChild(t);
-      });
-    }
-
-    /***********************
-     * DICTIONARY LOADING
-     ***********************/
-    async function loadDictionary(){
-      setStatus("Charge le dictionnaire… (dictionnaire.json)", "");
-      try{
-        const res = await fetch(DICT_URL, { cache: "no-store" });
-        if(!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-
-        let words = [];
-        if(Array.isArray(data)) words = data;
-        else if(Array.isArray(data.words)) words = data.words;
-        else if(Array.isArray(data.mots)) words = data.mots;
-        else if(data && typeof data === "object"){
-          // parfois: { "mot": true, ... }
-          words = Object.keys(data);
-        }
-
-        // Normalisation
-        state.dict.clear();
-        state.prefixes.clear();
-
-        for(const raw of words){
-          if(!raw) continue;
-          const w = String(raw).trim().toUpperCase();
-          // adapte si tu veux (ex: >= 3)
-          if(w.length < 2) continue;
-
-          state.dict.add(w);
-          for(let i=1;i<=w.length;i++){
-            state.prefixes.add(w.slice(0,i));
-          }
-        }
-
-        setStatus(`Dictionnaire chargé: ${state.dict.size.toLocaleString("fr-FR")} mots`, "good");
-        rebuildPossibleWords();
-        renderStats();
-      }catch(e){
-        console.error(e);
-        setStatus("Impossible de charger dictionnaire.json. Mets le fichier dans le même dossier que cette page.", "bad");
-      }
-    }
-
-    /***********************
-     * SOLVER: all possible words on current 4×2
-     ***********************/
-    function rebuildPossibleWords(){
-      state.possibleWords.clear();
-
-      const visited = new Array(ROWS*COLS).fill(false);
-
-      function dfs(idx, built){
-        if(!state.prefixes.has(built)) return;
-
-        if(state.dict.has(built)){
-          state.possibleWords.add(built);
-        }
-
-        const {r,c} = idxToRC(idx);
-        for(let dr=-1; dr<=1; dr++){
-          for(let dc=-1; dc<=1; dc++){
-            if(dr===0 && dc===0) continue;
-            const nr = r+dr, nc = c+dc;
-            if(nr<0 || nr>=ROWS || nc<0 || nc>=COLS) continue;
-            const nidx = rcToIdx(nr,nc);
-            if(visited[nidx]) continue;
-
-            visited[nidx] = true;
-            dfs(nidx, built + state.grid2d[nr][nc]);
-            visited[nidx] = false;
-          }
-        }
-      }
-
-      for(let r=0;r<ROWS;r++){
-        for(let c=0;c<COLS;c++){
-          const idx = rcToIdx(r,c);
-          visited[idx] = true;
-          dfs(idx, state.grid2d[r][c]);
-          visited[idx] = false;
-        }
-      }
-    }
-
-    /***********************
-     * GAME FLOW
-     ***********************/
-    function loadGrid(index){
-      state.gridIndex = ((index % GRIDS.length) + GRIDS.length) % GRIDS.length;
-      state.grid2d = to2d(GRIDS[state.gridIndex]);
-      state.found.clear();
-      clearSelection();
-      rebuildPossibleWords();
-      renderGrid();
-      renderStats();
-
-      if(state.dict.size){
-        setStatus("Prêt. Clique « Démarrer ».", "");
-      }else{
-        setStatus("Dictionnaire non chargé. Vérifie dictionnaire.json.", "warn");
-      }
-    }
-
-    function startGame(){
-      if(!state.dict.size){
-        setStatus("Dictionnaire pas chargé → impossible de démarrer.", "bad");
-        return;
-      }
-      state.running = true;
-      state.timeLeft = TIMER_SECONDS;
-      renderStats();
-      clearSelection();
-      lockBoard(false);
-
-      btnStart.disabled = true;
-      btnNext.disabled = true;
-      btnGiveUp.disabled = false;
-
-      setStatus("GO ! Trouve un max de mots.", "good");
-
-      if(state.timerId) clearInterval(state.timerId);
-      state.timerId = setInterval(()=>{
-        state.timeLeft--;
-        elTimer.textContent = formatTime(state.timeLeft);
-        if(state.timeLeft <= 0){
-          endGame(true);
-        }
-      }, 1000);
-    }
-
-    function endGame(timeout=false){
-      state.running = false;
-      if(state.timerId){
-        clearInterval(state.timerId);
-        state.timerId = null;
-      }
-      clearSelection();
-      lockBoard(true);
-
-      btnStart.disabled = false;
-      btnNext.disabled = false;
-      btnGiveUp.disabled = true;
-
-      const total = state.possibleWords.size;
-      const got = state.found.size;
-
-      if(timeout){
-        setStatus(`Temps écoulé. Score: ${got}/${total} mots.`, "warn");
-      }else{
-        setStatus(`Partie terminée. Score: ${got}/${total} mots.`, "warn");
-      }
-    }
-
-    function nextGrid(){
-      loadGrid(state.gridIndex + 1);
-    }
-
-    function resetAll(){
-      endGame(false);
-      loadGrid(0);
-      setStatus("Reset OK. Clique « Démarrer ».", "");
-    }
-
-    /***********************
-     * INPUT (mouse/touch)
-     ***********************/
-    function cellFromEventTarget(t){
-      if(!t) return null;
-      const cell = t.closest?.(".cell");
-      return cell || null;
-    }
-
-    function addIdxToPath(idx){
-      if(!state.running) return;
-      if(state.used.has(idx)) return;
-
-      if(state.path.length > 0){
-        const last = state.path[state.path.length - 1];
-        if(!isAdjacent(last, idx)) return;
-      }
-
-      state.path.push(idx);
-      state.used.add(idx);
-
-      const cell = elGrid.querySelector(`.cell[data-idx="${idx}"]`);
-      if(cell) cell.classList.add("sel");
-
-      const w = currentString();
-      elCurrentWord.textContent = w || "—";
-    }
-
-    function validatePath(){
-      if(!state.running) return;
-      const w = currentString();
-      if(!w || w === "—"){
-        clearSelection();
-        return;
-      }
-
-      if(state.found.has(w)){
-        setStatus(`Déjà trouvé: ${w}`, "warn");
-      } else if(state.possibleWords.has(w)){
-        state.found.add(w);
-        setStatus(`OK: ${w}`, "good");
-        renderStats();
-      } else {
-        setStatus(`Non valide: ${w}`, "bad");
-      }
-      clearSelection();
-    }
-
-    // Pointer events for fluid dragging
-    elGrid.addEventListener("pointerdown", (e)=>{
-      const cell = cellFromEventTarget(e.target);
-      if(!cell || !state.running) return;
-      e.preventDefault();
-      state.selecting = true;
-      clearSelection();
-      addIdxToPath(Number(cell.dataset.idx));
-      elGrid.setPointerCapture(e.pointerId);
-    });
-
-    elGrid.addEventListener("pointermove", (e)=>{
-      if(!state.selecting || !state.running) return;
-      const cell = cellFromEventTarget(e.target);
-      if(!cell) return;
-      addIdxToPath(Number(cell.dataset.idx));
-    });
-
-    elGrid.addEventListener("pointerup", (e)=>{
-      if(!state.selecting) return;
-      state.selecting = false;
-      validatePath();
-    });
-
-    elGrid.addEventListener("pointercancel", ()=>{
-      if(!state.selecting) return;
-      state.selecting = false;
-      clearSelection();
-    });
-
-    // Keyboard support (Enter/Space toggles selection)
-    elGrid.addEventListener("keydown", (e)=>{
-      const cell = cellFromEventTarget(e.target);
-      if(!cell || !state.running) return;
-
-      if(e.key === "Enter" || e.key === " "){
-        e.preventDefault();
-        const idx = Number(cell.dataset.idx);
-        // première case -> démarre une sélection clavier
-        if(state.path.length === 0){
-          clearSelection();
-          addIdxToPath(idx);
-          setStatus("Sélection clavier: ajoute des cases adjacentes puis appuie sur V pour valider.", "");
-          return;
-        }
-        addIdxToPath(idx);
-      }
-
-      if(e.key.toLowerCase() === "v"){ // valider
-        e.preventDefault();
-        validatePath();
-      }
-
-      if(e.key === "Escape"){ // annuler
-        e.preventDefault();
-        clearSelection();
-        setStatus("Sélection annulée.", "warn");
-      }
-    });
-
-    /***********************
-     * BUTTONS
-     ***********************/
-    btnStart.addEventListener("click", startGame);
-    btnNext.addEventListener("click", nextGrid);
-    btnReset.addEventListener("click", resetAll);
-    btnGiveUp.addEventListener("click", ()=> endGame(false));
-
-    /***********************
-     * INIT
-     ***********************/
-    loadGrid(0);
-    lockBoard(true);
-    loadDictionary();
-  </script>
+  <script type="module" src="script.js"></script>
+  <a href="https://play.wordboxfr.fr" style="position:fixed;bottom:4px;right:6px;font-size:0.55rem;color:#bbb;text-decoration:none;opacity:0.4;pointer-events:none;z-index:0;" tabindex="-1" aria-hidden="true">play.wordboxfr.fr</a>
 </body>
 </html>
