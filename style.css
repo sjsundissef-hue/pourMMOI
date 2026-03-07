@@ -1819,7 +1819,7 @@ body.solution-mode .filter-container { display: block; }
 
   /* Layout côte à côte : jeu + score */
   .main-container {
-    flex-wrap: nowrap !important;
+    flex-wrap: nowrap;
     align-items: flex-start;
     gap: 30px;
     justify-content: center;
@@ -1829,21 +1829,19 @@ body.solution-mode .filter-container { display: block; }
 
   .game-area {
     flex-shrink: 0;
-    flex-grow: 0;
     width: auto;
-    max-width: 580px;
+    max-width: none;
   }
 
-  /* Score panel à droite, jamais sticky (cause chevauchement dans flex) */
+  /* Score panel fixe sur le côté */
   .score-panel {
-    width: 280px;
+    width: 300px;
     flex-shrink: 0;
-    flex-grow: 0;
-    height: auto;
-    max-height: calc(100vh - 230px);
+    height: calc(100vh - 220px);
     min-height: 400px;
-    position: relative;
-    overflow: hidden;
+    max-height: 800px;
+    position: sticky;
+    top: 20px;
   }
 
   /* Bouton paramètres fixe en haut à droite */
@@ -2299,19 +2297,18 @@ body.modal-open {
    PATCH FINAL : ANTI-SWIPE HORIZONTAL
    (À placer tout en bas du fichier, hors des media queries)
    ========================================== */
-html, body {
-  /* Force la largeur max à celle de l'écran */
+html {
   width: 100% !important;
   max-width: 100vw !important;
-  
-  /* Coupe tout ce qui dépasse */
   overflow-x: hidden !important;
-  
-  /* C'EST CETTE LIGNE QUI BLOQUE L'EFFET ÉLASTIQUE/REBOND */
+}
+
+body {
+  /* clip = coupe le contenu SANS créer de scroll container */
+  /* Contrairement à hidden, clip empêche iOS de scroller le body */
+  /* → position:fixed reste ancré au viewport même si le contenu dépasse */
+  overflow-x: clip !important;
   overscroll-behavior-x: none !important;
-  
-  /* Interdit au navigateur d'interpréter les gestes horizontaux */
   touch-action: pan-y !important;
-  
   position: relative;
 }
